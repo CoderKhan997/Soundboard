@@ -1,35 +1,48 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- iOS/Android PWA-style meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" id="meta-theme" content="#f6f6fc" />
   <title>Soundboard</title>
   <style>
     /* ── Theme tokens ── */
     :root {
-      --bg:      #0d0d14;
-      --sur:     #16161f;
-      --sur2:    #1e1e2a;
-      --bdr:     #2a2a3d;
-      --acc:     #7c6bf0;
-      --acc-h:   #9080f7;
-      --text:    #e2e2ef;
-      --muted:   #7878a0;
-      --danger:  #ff4d68;
-      --ok:      #3de8b0;
-      --r:       13px;
+      --bg:         #f6f6fc;
+      --sur:        #ffffff;
+      --sur2:       #eeeeF7;
+      --bdr:        #d8d8ea;
+      --acc:        #5548e8;
+      --acc-h:      #6659f2;
+      --acc-rgb:    85, 72, 232;
+      --text:       #18182a;
+      --muted:      #6868a0;
+      --danger:     #e02850;
+      --ok:         #12b076;
+      --ok-rgb:     18, 176, 118;
+      --shadow:     0 2px 8px rgba(0,0,0,0.07);
+      --shadow-h:   0 8px 24px rgba(0,0,0,0.12);
+      --r:          14px;
     }
-    [data-theme="light"] {
-      --bg:      #f0f0f8;
-      --sur:     #ffffff;
-      --sur2:    #e8e8f2;
-      --bdr:     #d0d0e4;
-      --acc:     #6a5ae0;
-      --acc-h:   #7c6bf0;
-      --text:    #1a1a2e;
-      --muted:   #606088;
-      --danger:  #e03050;
-      --ok:      #1ec494;
+    [data-theme="dark"] {
+      --bg:         #0e0e16;
+      --sur:        #171720;
+      --sur2:       #1f1f2e;
+      --bdr:        #2c2c40;
+      --acc:        #7c6bf0;
+      --acc-h:      #8f80f5;
+      --acc-rgb:    124, 107, 240;
+      --text:       #e4e4f0;
+      --muted:      #7a7aa8;
+      --danger:     #ff4466;
+      --ok:         #3ddba8;
+      --ok-rgb:     61, 219, 168;
+      --shadow:     none;
+      --shadow-h:   none;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -39,8 +52,12 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 18px 20px 28px;
-      transition: background .2s, color .2s;
+      /* Safe area for iOS notch/home indicator */
+      padding: 18px 18px calc(18px + env(safe-area-inset-bottom)) 18px;
+      padding-left: max(18px, env(safe-area-inset-left));
+      padding-right: max(18px, env(safe-area-inset-right));
+      transition: background .25s, color .25s;
+      -webkit-tap-highlight-color: transparent;
     }
 
     /* ── Header ── */
@@ -54,22 +71,23 @@
 
     #board-title {
       font-size: 1.55rem;
-      font-weight: 700;
+      font-weight: 800;
       background: none;
       border: none;
       border-bottom: 2px solid transparent;
       color: var(--text);
       padding: 2px 4px;
       cursor: text;
-      min-width: 120px;
-      max-width: 320px;
+      min-width: 100px;
+      max-width: 280px;
       transition: border-color .2s;
+      letter-spacing: -.02em;
     }
     #board-title:focus { outline: none; border-bottom-color: var(--acc); }
 
-    .spacer { flex: 1; }
+    .spacer { flex: 1; min-width: 8px; }
 
-    /* ── Control pill ── */
+    /* ── Pill control group ── */
     .pill {
       display: flex;
       align-items: center;
@@ -80,6 +98,7 @@
       padding: 7px 14px;
       font-size: .8rem;
       color: var(--muted);
+      box-shadow: var(--shadow);
     }
 
     /* ── Range sliders ── */
@@ -91,25 +110,29 @@
       background: var(--bdr);
       outline: none;
       cursor: pointer;
+      touch-action: none; /* prevent scroll on slider drag */
     }
     input[type=range]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 14px; height: 14px;
+      width: 16px; height: 16px;
       border-radius: 50%;
       background: var(--acc);
+      box-shadow: 0 1px 4px rgba(var(--acc-rgb),.4);
+      transition: transform .1s;
     }
+    input[type=range]:active::-webkit-slider-thumb { transform: scale(1.25); }
     input[type=range]::-moz-range-thumb {
-      width: 14px; height: 14px;
+      width: 16px; height: 16px;
       border-radius: 50%;
       background: var(--acc);
       border: none;
     }
-    #master-vol { width: 90px; }
+    #master-vol { width: 88px; }
 
     /* ── Toggle switch ── */
-    .toggle { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .toggle { display: flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; touch-action: manipulation; }
     .tog-track {
-      width: 38px; height: 21px;
+      width: 40px; height: 22px;
       border-radius: 11px;
       background: var(--bdr);
       position: relative;
@@ -119,42 +142,51 @@
     .tog-track::after {
       content: '';
       position: absolute;
-      width: 15px; height: 15px;
+      width: 16px; height: 16px;
       border-radius: 50%;
       background: #fff;
       top: 3px; left: 3px;
-      transition: transform .2s;
+      transition: transform .2s cubic-bezier(.34,1.56,.64,1);
+      box-shadow: 0 1px 3px rgba(0,0,0,.2);
     }
     .tog-track.on { background: var(--acc); }
-    .tog-track.on::after { transform: translateX(17px); }
+    .tog-track.on::after { transform: translateX(18px); }
 
     /* ── Generic buttons ── */
     .btn {
       border: none;
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-size: .83rem;
-      font-weight: 600;
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-size: .82rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: filter .15s, transform .1s;
+      transition: filter .15s, transform .1s, box-shadow .15s;
       white-space: nowrap;
+      touch-action: manipulation;
     }
-    .btn:active { transform: scale(.96); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-danger:hover { filter: brightness(1.15); }
+    .btn:active { transform: scale(.94); }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(224,40,80,.25);
+    }
+    .btn-danger:hover { filter: brightness(1.1); box-shadow: 0 4px 14px rgba(224,40,80,.35); }
     .btn-ghost {
       background: var(--sur);
       color: var(--text);
       border: 1px solid var(--bdr);
+      box-shadow: var(--shadow);
     }
     .btn-ghost:hover { background: var(--sur2); }
 
     /* ── Sound grid ── */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
     }
+    @media (max-width: 700px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 480px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
 
     /* ── Sound button card ── */
     .snd-btn {
@@ -162,7 +194,7 @@
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 8px;
+      gap: 6px;
       background: var(--sur);
       border: 1.5px solid var(--bdr);
       border-radius: var(--r);
@@ -170,44 +202,106 @@
       min-height: 130px;
       cursor: pointer;
       user-select: none;
-      transition: border-color .15s, box-shadow .15s, transform .12s, background .1s;
+      touch-action: manipulation;  /* removes 300ms tap delay on iOS/Android */
+      overflow: hidden;            /* keeps ripple inside rounded corners */
+      box-shadow: var(--shadow);
+      /* GPU-composited layers for smooth animation */
+      will-change: transform;
+      transition:
+        border-color .15s,
+        box-shadow .15s,
+        transform .1s cubic-bezier(.34,1.56,.64,1),
+        background .15s;
     }
-    .snd-btn:hover { border-color: var(--acc); transform: translateY(-2px); }
-    .snd-btn.pressing { transform: scale(.97) translateY(0) !important; background: var(--sur2); }
-    .snd-btn.playing  { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
-    .snd-btn.empty    { border-style: dashed; opacity: .55; }
-    .snd-btn.empty:hover { opacity: 1; }
+
+    /* Hover lift */
+    .snd-btn:hover {
+      border-color: var(--acc);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-h), 0 0 0 1px rgba(var(--acc-rgb),.15);
+    }
+
+    /* Press scale — overrides hover lift */
+    .snd-btn.pressing {
+      transform: scale(.95) !important;
+      box-shadow: var(--shadow) !important;
+      background: var(--sur2);
+      transition-duration: .08s;
+    }
+
+    /* Click ripple via ::after */
+    .snd-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at 50% 50%, rgba(var(--acc-rgb),.18) 0%, transparent 65%);
+      opacity: 0;
+      transform: scale(0);
+      transition: transform .35s ease-out, opacity .35s ease-out;
+      pointer-events: none;
+    }
+    .snd-btn.pressing::after {
+      opacity: 1;
+      transform: scale(2.5);
+    }
+
+    /* Playing state — pulsing glow ring */
+    @keyframes glow-pulse {
+      0%   { box-shadow: var(--shadow), 0 0 0 0 rgba(var(--ok-rgb), .5); }
+      60%  { box-shadow: var(--shadow), 0 0 0 7px rgba(var(--ok-rgb), 0); }
+      100% { box-shadow: var(--shadow), 0 0 0 0 rgba(var(--ok-rgb), 0); }
+    }
+    .snd-btn.playing {
+      border-color: var(--ok) !important;
+      animation: glow-pulse 1.4s ease-out infinite;
+    }
+    .snd-btn.playing:hover {
+      animation: glow-pulse 1.4s ease-out infinite;
+    }
+
+    /* Empty/unassigned state */
+    .snd-btn.empty {
+      border-style: dashed;
+      box-shadow: none;
+      opacity: .55;
+      background: var(--sur2);
+    }
+    .snd-btn.empty:hover { opacity: 1; transform: translateY(-2px); }
 
     /* Hotkey badge — top right */
     .hk-badge {
       position: absolute;
-      top: 7px; right: 8px;
+      top: 8px; right: 9px;
       background: var(--sur2);
       color: var(--muted);
-      font-size: .62rem;
-      font-weight: 700;
-      letter-spacing: .06em;
+      font-size: .6rem;
+      font-weight: 800;
+      letter-spacing: .07em;
       padding: 2px 6px;
-      border-radius: 5px;
+      border-radius: 6px;
+      border: 1px solid var(--bdr);
     }
 
     /* Settings gear — top left, fades in on hover */
     .gear-btn {
       position: absolute;
-      top: 5px; left: 7px;
+      top: 6px; left: 8px;
       background: none;
       border: none;
       color: var(--muted);
-      font-size: .85rem;
+      font-size: .82rem;
       cursor: pointer;
-      padding: 3px;
-      border-radius: 5px;
+      padding: 3px 5px;
+      border-radius: 6px;
       line-height: 1;
       opacity: 0;
-      transition: opacity .15s, background .15s;
+      transition: opacity .15s, background .15s, color .15s;
+      touch-action: manipulation;
     }
-    .snd-btn:hover .gear-btn { opacity: 1; }
-    .gear-btn:hover { background: var(--sur2); color: var(--text); }
+    .snd-btn:hover .gear-btn,
+    .snd-btn.empty .gear-btn { opacity: 1; }
+    .gear-btn:hover { background: var(--sur2); color: var(--acc); }
 
     /* Label */
     .snd-label {
@@ -216,163 +310,247 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      font-size: .88rem;
-      font-weight: 600;
+      font-size: .85rem;
+      font-weight: 700;
       color: var(--text);
       word-break: break-word;
-      padding: 4px 2px;
+      padding: 2px 4px;
+      line-height: 1.3;
     }
-    .snd-btn.empty .snd-label { color: var(--muted); font-size: 1.4rem; font-weight: 300; }
+    .snd-btn.empty .snd-label {
+      color: var(--muted);
+      font-size: 1.5rem;
+      font-weight: 300;
+    }
+
+    /* ── EQ bars (playing indicator) ── */
+    .eq-bars {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 3px;
+      height: 16px;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .snd-btn.playing .eq-bars { opacity: 1; }
+
+    .eq-bars span {
+      width: 3px;
+      background: var(--ok);
+      border-radius: 2px;
+      transform-origin: bottom;
+    }
+    /* Four bars with different heights and delays */
+    .eq-bars span:nth-child(1) {
+      height: 7px;
+      animation: eq-anim .6s ease-in-out infinite alternate;
+      animation-delay: 0s;
+    }
+    .eq-bars span:nth-child(2) {
+      height: 13px;
+      animation: eq-anim .6s ease-in-out infinite alternate;
+      animation-delay: .15s;
+    }
+    .eq-bars span:nth-child(3) {
+      height: 9px;
+      animation: eq-anim .6s ease-in-out infinite alternate;
+      animation-delay: .3s;
+    }
+    .eq-bars span:nth-child(4) {
+      height: 11px;
+      animation: eq-anim .6s ease-in-out infinite alternate;
+      animation-delay: .08s;
+    }
+    /* Pause animations when button is not playing */
+    .snd-btn:not(.playing) .eq-bars span { animation-play-state: paused; }
+
+    @keyframes eq-anim {
+      0%   { transform: scaleY(.2); opacity: .6; }
+      100% { transform: scaleY(1);  opacity: 1; }
+    }
 
     /* Per-button volume row */
-    .vol-row { display: flex; align-items: center; gap: 5px; }
-    .vol-row .icon { font-size: .78rem; color: var(--muted); }
+    .vol-row { display: flex; align-items: center; gap: 6px; }
+    .vol-row .icon { font-size: .76rem; color: var(--muted); flex-shrink: 0; }
     .vol-row input[type=range] { flex: 1; }
 
     /* ── Modal ── */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,.55);
-      backdrop-filter: blur(6px);
+      background: rgba(0,0,0,.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 200;
+      padding: 16px;
     }
     .overlay.hidden { display: none; }
 
     .modal {
       background: var(--sur);
       border: 1px solid var(--bdr);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 28px;
-      width: min(430px, 92vw);
+      width: min(440px, 100%);
       display: flex;
       flex-direction: column;
       gap: 18px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.18);
+      animation: modal-in .2s cubic-bezier(.34,1.3,.64,1);
     }
-    .modal-title { font-size: 1.05rem; font-weight: 700; }
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(.92) translateY(10px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 800; letter-spacing: -.02em; }
 
+    /* Form fields */
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field > label {
-      font-size: .72rem;
-      font-weight: 700;
-      letter-spacing: .07em;
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .08em;
       text-transform: uppercase;
       color: var(--muted);
     }
     .field input[type=text] {
       background: var(--sur2);
-      border: 1px solid var(--bdr);
-      border-radius: 8px;
-      padding: 10px 12px;
+      border: 1.5px solid var(--bdr);
+      border-radius: 10px;
+      padding: 11px 13px;
       color: var(--text);
       font-size: .9rem;
+      font-weight: 600;
       outline: none;
-      transition: border-color .15s;
+      transition: border-color .15s, box-shadow .15s;
     }
-    .field input[type=text]:focus { border-color: var(--acc); }
+    .field input[type=text]:focus {
+      border-color: var(--acc);
+      box-shadow: 0 0 0 3px rgba(var(--acc-rgb),.12);
+    }
 
-    /* File upload — hidden input, styled label */
+    /* File upload */
     #modal-file { display: none; }
     .upload-lbl {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       background: var(--sur2);
-      border: 1px solid var(--bdr);
-      border-radius: 8px;
-      padding: 9px 14px;
+      border: 1.5px solid var(--bdr);
+      border-radius: 10px;
+      padding: 10px 15px;
       font-size: .85rem;
+      font-weight: 600;
       cursor: pointer;
       color: var(--text);
-      transition: border-color .15s;
+      transition: border-color .15s, box-shadow .15s;
+      touch-action: manipulation;
       align-self: flex-start;
     }
-    .upload-lbl:hover { border-color: var(--acc); }
-    .file-hint { font-size: .75rem; color: var(--muted); }
+    .upload-lbl:hover {
+      border-color: var(--acc);
+      box-shadow: 0 0 0 3px rgba(var(--acc-rgb),.1);
+    }
+    .file-hint { font-size: .74rem; color: var(--muted); }
 
-    /* Current-sound chip */
+    /* Current sound chip */
     .sound-chip {
       display: flex;
       align-items: center;
       gap: 8px;
       background: var(--sur2);
-      border-radius: 8px;
-      padding: 8px 12px;
+      border-radius: 10px;
+      padding: 9px 13px;
       font-size: .82rem;
     }
     .sound-chip .dot {
-      width: 7px; height: 7px;
+      width: 8px; height: 8px;
       border-radius: 50%;
       background: var(--ok);
       flex-shrink: 0;
+      box-shadow: 0 0 0 3px rgba(var(--ok-rgb),.2);
     }
-    .chip-name { flex: 1; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chip-name { flex: 1; color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .chip-remove {
       background: none;
       border: none;
       color: var(--danger);
       cursor: pointer;
-      font-size: .78rem;
-      padding: 2px 6px;
-      border-radius: 5px;
+      font-size: .76rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
       transition: background .15s;
+      touch-action: manipulation;
       flex-shrink: 0;
     }
-    .chip-remove:hover { background: rgba(255,77,104,.15); }
+    .chip-remove:hover { background: rgba(224,40,80,.12); }
 
-    /* Hotkey capture widget */
+    /* Hotkey capture */
     .hk-row { display: flex; gap: 8px; }
     .hk-widget {
       flex: 1;
       background: var(--sur2);
-      border: 1px solid var(--bdr);
-      border-radius: 8px;
-      padding: 10px 12px;
+      border: 1.5px solid var(--bdr);
+      border-radius: 10px;
+      padding: 11px 13px;
       text-align: center;
       cursor: pointer;
       font-size: .88rem;
-      transition: border-color .15s, color .15s;
+      font-weight: 600;
+      transition: border-color .15s, box-shadow .15s, color .15s;
       outline: none;
+      touch-action: manipulation;
     }
-    .hk-widget:focus, .hk-widget.listening { border-color: var(--acc); color: var(--acc); }
+    .hk-widget:focus, .hk-widget.listening {
+      border-color: var(--acc);
+      color: var(--acc);
+      box-shadow: 0 0 0 3px rgba(var(--acc-rgb),.12);
+    }
     .btn-clr-hk {
       background: none;
-      border: 1px solid var(--bdr);
-      border-radius: 8px;
+      border: 1.5px solid var(--bdr);
+      border-radius: 10px;
       color: var(--muted);
       font-size: .8rem;
-      padding: 0 12px;
+      font-weight: 700;
+      padding: 0 14px;
       cursor: pointer;
-      transition: all .15s;
+      transition: border-color .15s, color .15s;
+      touch-action: manipulation;
       white-space: nowrap;
     }
     .btn-clr-hk:hover { border-color: var(--danger); color: var(--danger); }
 
     /* Modal actions */
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 2px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
     .btn-primary {
       background: var(--acc);
       color: #fff;
       border: none;
-      border-radius: 8px;
-      padding: 10px 24px;
+      border-radius: 50px;
+      padding: 11px 26px;
       font-size: .88rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      transition: background .15s, transform .1s;
+      transition: background .15s, transform .1s, box-shadow .15s;
+      box-shadow: 0 4px 14px rgba(var(--acc-rgb),.35);
+      touch-action: manipulation;
     }
-    .btn-primary:hover { background: var(--acc-h); }
-    .btn-primary:active { transform: scale(.97); }
+    .btn-primary:hover { background: var(--acc-h); box-shadow: 0 6px 20px rgba(var(--acc-rgb),.45); }
+    .btn-primary:active { transform: scale(.95); }
 
-    /* ── Mobile ── */
+    /* ── Responsive tweaks ── */
     @media (max-width: 480px) {
-      body { padding: 12px 12px 24px; }
-      .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      body { padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
+      .header { gap: 8px; }
       #board-title { font-size: 1.25rem; }
-      .pill { padding: 6px 10px; }
+      .pill { padding: 6px 11px; font-size: .76rem; }
+      .snd-btn { min-height: 120px; }
     }
   </style>
 </head>
@@ -383,23 +561,21 @@
   <input type="text" id="board-title" value="My Soundboard" maxlength="40" spellcheck="false" title="Click to rename" />
   <div class="spacer"></div>
 
-  <!-- Master volume -->
   <div class="pill">
     <span>Vol</span>
     <input type="range" id="master-vol" min="0" max="100" value="80" />
   </div>
 
-  <!-- Overlap sounds toggle -->
-  <div class="pill toggle" id="overlap-wrap" title="Allow multiple sounds to play at once">
+  <div class="pill toggle" id="overlap-wrap" title="Allow multiple sounds at once">
     <span>Overlap</span>
     <div class="tog-track" id="overlap-tog"></div>
   </div>
 
   <button class="btn btn-danger" id="stop-all">⏹ Stop All</button>
-  <button class="btn btn-ghost"  id="theme-btn" title="Toggle dark / light mode">☀️</button>
+  <button class="btn btn-ghost"  id="theme-btn" title="Toggle dark / light mode">🌙</button>
 </div>
 
-<!-- ══ GRID ══ -->
+<!-- ══ SOUND GRID ══ -->
 <div class="grid" id="grid"></div>
 
 <!-- ══ CONFIG MODAL ══ -->
@@ -407,13 +583,11 @@
   <div class="modal">
     <div class="modal-title">Configure Button</div>
 
-    <!-- Label -->
     <div class="field">
       <label for="modal-label">Label</label>
       <input type="text" id="modal-label" placeholder="Sound name…" maxlength="28" />
     </div>
 
-    <!-- Sound file -->
     <div class="field">
       <label>Sound File</label>
       <div id="chip-wrap"></div>
@@ -422,7 +596,6 @@
       <span class="file-hint" id="modal-fname">mp3, wav, ogg, m4a — stored in your browser</span>
     </div>
 
-    <!-- Hotkey -->
     <div class="field">
       <label>Hotkey</label>
       <div class="hk-row">
@@ -446,17 +619,17 @@ const NUM_BTNS = 16;
 const DB_NAME  = 'soundboard-v1';
 
 // ── IndexedDB ──────────────────────────────────────────────────────────────────
-// Audio files can be several MB each — way over localStorage's ~5 MB total limit.
-// We store raw ArrayBuffers in IndexedDB and keep only metadata in localStorage.
+// Audio files exceed localStorage's ~5 MB limit, so blobs live in IndexedDB.
+// Settings/metadata (labels, hotkeys, volumes) stay in the much smaller localStorage.
 
 let db;
 
 function openDB() {
   return new Promise((res, rej) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = e => e.target.result.createObjectStore('sounds', { keyPath: 'id' });
-    req.onsuccess       = e => res(e.target.result);
-    req.onerror         = ()=> rej(req.error);
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = e => e.target.result.createObjectStore('sounds', { keyPath: 'id' });
+    r.onsuccess = e => res(e.target.result);
+    r.onerror   = () => rej(r.error);
   });
 }
 
@@ -473,27 +646,27 @@ const idbGet = id => idbOp('readonly',  (s, ok) => { const r = s.get(id); r.onsu
 const idbDel = id => idbOp('readwrite', (s, ok) => { s.delete(id).onsuccess = ok; });
 
 // ── Web Audio API ──────────────────────────────────────────────────────────────
-// One persistent AudioContext + master GainNode avoids rebuilding the audio graph
-// on every button press and allows live master-volume updates mid-playback.
+// One persistent AudioContext + master GainNode so master volume updates
+// apply to in-flight sounds instantly, with no graph rebuild per press.
 
 let actx       = null;
 let masterGain = null;
 
 function getCtx() {
   if (!actx || actx.state === 'closed') {
-    actx             = new (window.AudioContext || window.webkitAudioContext)();
-    masterGain       = actx.createGain();
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = actx.createGain();
     masterGain.gain.value = state.masterVol / 100;
     masterGain.connect(actx.destination);
   }
-  // Resume in case the browser suspended it (autoplay policy)
+  // iOS Safari suspends the context between interactions — always resume.
   if (actx.state === 'suspended') actx.resume();
   return actx;
 }
 
-// Decoded AudioBuffers keyed by button index — avoids re-decoding on every press
+// Pre-decoded AudioBuffers: decode once, reuse forever (key = button index)
 const bufCache  = {};
-// Currently playing AudioBufferSourceNodes keyed by button index
+// Live source nodes for stop-all and playing state tracking
 const activeSrc = {};
 
 // ── State ──────────────────────────────────────────────────────────────────────
@@ -505,7 +678,7 @@ function defaultState() {
     title:     'My Soundboard',
     masterVol: 80,
     overlap:   true,
-    theme:     'dark',
+    theme:     'light',   // light by default
     buttons:   Array.from({ length: NUM_BTNS }, mkBtn),
   };
 }
@@ -514,7 +687,6 @@ function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem('sb-state') || 'null');
     if (!s) return defaultState();
-    // Pad button array if saved with fewer slots than current NUM_BTNS
     while (s.buttons.length < NUM_BTNS) s.buttons.push(mkBtn());
     return s;
   } catch { return defaultState(); }
@@ -524,7 +696,7 @@ const saveState = () => localStorage.setItem('sb-state', JSON.stringify(state));
 
 let state = loadState();
 
-// ── Grid rendering ─────────────────────────────────────────────────────────────
+// ── Grid ───────────────────────────────────────────────────────────────────────
 
 const grid = document.getElementById('grid');
 
@@ -536,19 +708,19 @@ function buildGrid() {
 function makeCard(i) {
   const b  = state.buttons[i];
   const el = document.createElement('div');
-  el.className  = 'snd-btn' + (b.hasSound ? '' : ' empty');
-  el.dataset.i  = i;
+  el.className = 'snd-btn' + (b.hasSound ? '' : ' empty');
+  el.dataset.i = i;
 
   el.innerHTML = `
-    <button class="gear-btn" data-i="${i}" title="Configure" aria-label="Configure button ${i+1}">⚙</button>
+    <button class="gear-btn" data-i="${i}" aria-label="Configure">⚙</button>
     ${b.hotkey ? `<span class="hk-badge">${b.hotkey}</span>` : ''}
     <div class="snd-label">${b.label || '+'}</div>
+    <div class="eq-bars"><span></span><span></span><span></span><span></span></div>
     <div class="vol-row">
       <span class="icon">🔊</span>
       <input type="range" class="vol-sl" min="0" max="100" value="${b.volume}" data-i="${i}" />
     </div>`;
 
-  // Click → play (ignore clicks on gear or volume slider)
   el.addEventListener('click', e => {
     if (e.target.closest('.gear-btn, .vol-sl')) return;
     triggerPlay(i);
@@ -565,20 +737,19 @@ function makeCard(i) {
     saveState();
   });
 
-  // Visual press feedback — both mouse and touch
-  const addPress   = () => el.classList.add('pressing');
-  const rmPress    = () => el.classList.remove('pressing');
-  el.addEventListener('mousedown',  addPress);
-  el.addEventListener('mouseup',    rmPress);
-  el.addEventListener('mouseleave', rmPress);
-  el.addEventListener('touchstart', addPress,  { passive: true });
-  el.addEventListener('touchend',   rmPress,   { passive: true });
-  el.addEventListener('touchcancel',rmPress,   { passive: true });
+  // Press feedback — mouse and touch
+  const press   = () => el.classList.add('pressing');
+  const release = () => el.classList.remove('pressing');
+  el.addEventListener('mousedown',   press);
+  el.addEventListener('mouseup',     release);
+  el.addEventListener('mouseleave',  release);
+  el.addEventListener('touchstart',  press,   { passive: true });
+  el.addEventListener('touchend',    release, { passive: true });
+  el.addEventListener('touchcancel', release, { passive: true });
 
   return el;
 }
 
-// Replace one card in-place without rebuilding the whole grid
 function refreshCard(i) {
   const old = grid.children[i];
   if (old) grid.replaceChild(makeCard(i), old);
@@ -588,11 +759,12 @@ function refreshCard(i) {
 
 async function triggerPlay(i) {
   const b = state.buttons[i];
-  if (!b.hasSound) { openModal(i); return; } // Empty slot → open config
+  if (!b.hasSound) { openModal(i); return; }
 
+  // Call getCtx() synchronously within the user-gesture handler —
+  // iOS Safari requires AudioContext.resume() before any await.
   const ctx = getCtx();
 
-  // Decode and cache the audio buffer on first play
   if (!bufCache[i]) {
     const rec = await idbGet(i);
     if (!rec) return;
@@ -600,27 +772,24 @@ async function triggerPlay(i) {
       // slice(0) copies the ArrayBuffer — decodeAudioData detaches the original
       bufCache[i] = await ctx.decodeAudioData(rec.data.slice(0));
     } catch (err) {
-      console.error('Decode error (button ' + i + '):', err);
+      console.error('Decode error (slot ' + i + '):', err);
       return;
     }
   }
 
-  // Without overlap mode: stop everything before playing the new sound
   if (!state.overlap) stopAll();
 
-  const src    = ctx.createBufferSource();
-  src.buffer   = bufCache[i];
-
+  const src     = ctx.createBufferSource();
+  src.buffer    = bufCache[i];
   const btnGain = ctx.createGain();
   btnGain.gain.value = b.volume / 100;
 
-  // Signal chain: source → per-button gain → master gain → output
+  // Source → per-button gain → master gain → speakers
   src.connect(btnGain);
   btnGain.connect(masterGain);
   src.start();
   activeSrc[i] = src;
 
-  // Playing indicator on the card
   const el = grid.children[i];
   if (el) {
     el.classList.add('playing');
@@ -640,8 +809,8 @@ function stopAll() {
   for (const k in activeSrc) delete activeSrc[k];
 }
 
-// Pre-decode all assigned sounds into the cache for zero-delay first play.
-// Must be called after a user gesture so AudioContext is allowed to run.
+// Decode all assigned sounds into cache after first user gesture.
+// Ensures zero-delay playback from the second press onwards.
 async function preloadAll() {
   const ctx = getCtx();
   for (let i = 0; i < NUM_BTNS; i++) {
@@ -649,14 +818,13 @@ async function preloadAll() {
       try {
         const rec = await idbGet(i);
         if (rec) bufCache[i] = await ctx.decodeAudioData(rec.data.slice(0));
-      } catch { /* skip undecodable files silently */ }
+      } catch {}
     }
   }
 }
 
 // ── Header controls ────────────────────────────────────────────────────────────
 
-// Editable soundboard title
 const titleEl = document.getElementById('board-title');
 titleEl.value = state.title;
 document.title = state.title;
@@ -666,7 +834,6 @@ titleEl.addEventListener('input', () => {
   saveState();
 });
 
-// Master volume — also updates the live GainNode so in-flight sounds adjust immediately
 const masterVolEl = document.getElementById('master-vol');
 masterVolEl.value = state.masterVol;
 masterVolEl.addEventListener('input', () => {
@@ -675,10 +842,8 @@ masterVolEl.addEventListener('input', () => {
   saveState();
 });
 
-// Stop All button
 document.getElementById('stop-all').addEventListener('click', stopAll);
 
-// Overlap toggle
 const overlapTog = document.getElementById('overlap-tog');
 overlapTog.classList.toggle('on', state.overlap);
 document.getElementById('overlap-wrap').addEventListener('click', () => {
@@ -687,15 +852,19 @@ document.getElementById('overlap-wrap').addEventListener('click', () => {
   saveState();
 });
 
-// Dark / Light theme toggle
-const themeBtn = document.getElementById('theme-btn');
+// Theme: update CSS data-theme AND the browser toolbar colour (theme-color meta)
+const themeBtn  = document.getElementById('theme-btn');
+const metaTheme = document.getElementById('meta-theme');
+const THEME_COLORS = { light: '#f6f6fc', dark: '#0e0e16' };
+
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+  themeBtn.textContent  = t === 'light' ? '🌙' : '☀️';
+  metaTheme.content     = THEME_COLORS[t];
 }
 applyTheme(state.theme);
 themeBtn.addEventListener('click', () => {
-  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
   applyTheme(state.theme);
   saveState();
 });
@@ -703,16 +872,12 @@ themeBtn.addEventListener('click', () => {
 // ── Keyboard hotkeys ───────────────────────────────────────────────────────────
 
 document.addEventListener('keydown', e => {
-  // Escape always closes the modal
   if (e.key === 'Escape' && !overlay.classList.contains('hidden')) {
-    closeModal();
-    return;
+    closeModal(); return;
   }
-  // Suppress hotkeys while typing in any input or while the modal is open
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   if (!overlay.classList.contains('hidden')) return;
 
-  // Normalise key: single printable chars → uppercase; F-keys stay as-is
   const key = e.key.length === 1 ? e.key.toUpperCase() : e.key;
   const idx = state.buttons.findIndex(b => b.hotkey === key);
   if (idx === -1) return;
@@ -720,20 +885,16 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   triggerPlay(idx);
 
-  // Short visual flash so the user knows the hotkey was received
   const el = grid.children[idx];
-  if (el) {
-    el.classList.add('pressing');
-    setTimeout(() => el.classList.remove('pressing'), 130);
-  }
+  if (el) { el.classList.add('pressing'); setTimeout(() => el.classList.remove('pressing'), 130); }
 });
 
 // ── Modal ──────────────────────────────────────────────────────────────────────
 
-let modalIdx     = -1;
-let pendingFile  = null;
-let pendingHK    = null; // null = no change, '' = cleared, 'X' = new key
-let listeningHK  = false;
+let modalIdx    = -1;
+let pendingFile = null;
+let pendingHK   = null;
+let listeningHK = false;
 
 const overlay    = document.getElementById('overlay');
 const modalLabel = document.getElementById('modal-label');
@@ -753,7 +914,6 @@ function openModal(i) {
   modalFile.value        = '';
   modalFname.textContent = 'mp3, wav, ogg, m4a — stored in your browser';
 
-  // Show existing sound chip (with remove option)
   chipWrap.innerHTML = '';
   if (b.hasSound) {
     const chip = document.createElement('div');
@@ -770,10 +930,8 @@ function openModal(i) {
     chipWrap.appendChild(chip);
   }
 
-  // Show current hotkey
   hkWidget.textContent = b.hotkey ? `Key: ${b.hotkey}` : 'Click to set hotkey…';
   hkWidget.classList.remove('listening');
-
   overlay.classList.remove('hidden');
   modalLabel.focus();
 }
@@ -790,7 +948,6 @@ function closeModal() {
 document.getElementById('modal-cancel').addEventListener('click', closeModal);
 overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
 
-// Start listening for a hotkey when the widget is clicked
 hkWidget.addEventListener('click', () => {
   listeningHK = true;
   hkWidget.textContent = 'Press a key…';
@@ -798,11 +955,10 @@ hkWidget.addEventListener('click', () => {
   hkWidget.focus();
 });
 
-// Capture the pressed key
 hkWidget.addEventListener('keydown', e => {
   if (!listeningHK) return;
   e.preventDefault();
-  e.stopPropagation(); // Prevent global hotkey handler from firing
+  e.stopPropagation();
 
   if (e.key === 'Escape') {
     listeningHK = false;
@@ -811,7 +967,6 @@ hkWidget.addEventListener('keydown', e => {
     hkWidget.classList.remove('listening');
     return;
   }
-
   if (e.key === 'Backspace' || e.key === 'Delete') {
     pendingHK = '';
     hkWidget.textContent = 'No hotkey';
@@ -820,8 +975,8 @@ hkWidget.addEventListener('keydown', e => {
     return;
   }
 
-  const validFKey = /^F([1-9]|1[0-2])$/.test(e.key);
-  if (e.key.length === 1 || validFKey) {
+  const isFKey = /^F([1-9]|1[0-2])$/.test(e.key);
+  if (e.key.length === 1 || isFKey) {
     const key = e.key.length === 1 ? e.key.toUpperCase() : e.key;
     pendingHK = key;
     hkWidget.textContent = `Key: ${key}`;
@@ -830,7 +985,6 @@ hkWidget.addEventListener('keydown', e => {
   }
 });
 
-// Clear hotkey button
 document.getElementById('hk-clear').addEventListener('click', () => {
   pendingHK = '';
   hkWidget.textContent = 'No hotkey';
@@ -838,18 +992,15 @@ document.getElementById('hk-clear').addEventListener('click', () => {
   listeningHK = false;
 });
 
-// File chosen
 modalFile.addEventListener('change', e => {
   pendingFile = e.target.files[0] || null;
   if (pendingFile) modalFname.textContent = pendingFile.name;
 });
 
-// Enter in label → save
 modalLabel.addEventListener('keydown', e => {
   if (e.key === 'Enter') document.getElementById('modal-save').click();
 });
 
-// Save button
 document.getElementById('modal-save').addEventListener('click', async () => {
   if (modalIdx === -1) return;
   const b = state.buttons[modalIdx];
@@ -860,16 +1011,16 @@ document.getElementById('modal-save').addEventListener('click', async () => {
   if (pendingFile) {
     const buf = await pendingFile.arrayBuffer();
     await idbPut({ id: modalIdx, data: buf, name: pendingFile.name });
-    delete bufCache[modalIdx]; // Invalidate cache so it re-decodes with the new file
-    b.hasSound  = true;
-    b.fileName  = pendingFile.name;
+    delete bufCache[modalIdx];
+    b.hasSound = true;
+    b.fileName = pendingFile.name;
   }
 
   saveState();
   refreshCard(modalIdx);
   closeModal();
 
-  // Preload the new sound in the background so its first press is instant
+  // Background preload so the first press of the new sound is instant
   if (b.hasSound && !bufCache[modalIdx]) {
     const ctx = getCtx();
     idbGet(modalIdx).then(rec => {
@@ -886,8 +1037,8 @@ document.getElementById('modal-save').addEventListener('click', async () => {
   db = await openDB();
   buildGrid();
 
-  // Preload all sounds after the first user gesture.
-  // Browsers block AudioContext creation before a gesture has occurred.
+  // Browsers block AudioContext until a user gesture. Trigger preload on first
+  // interaction so every subsequent button press plays without any decode delay.
   const onFirst = () => {
     document.removeEventListener('click',   onFirst);
     document.removeEventListener('keydown', onFirst);
