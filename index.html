@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <!-- iOS/Android PWA-style meta -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -12,37 +11,37 @@
   <style>
     /* ── Theme tokens ── */
     :root {
-      --bg:         #f6f6fc;
-      --sur:        #ffffff;
-      --sur2:       #eeeeF7;
-      --bdr:        #d8d8ea;
-      --acc:        #5548e8;
-      --acc-h:      #6659f2;
-      --acc-rgb:    85, 72, 232;
-      --text:       #18182a;
-      --muted:      #6868a0;
-      --danger:     #e02850;
-      --ok:         #12b076;
-      --ok-rgb:     18, 176, 118;
-      --shadow:     0 2px 8px rgba(0,0,0,0.07);
-      --shadow-h:   0 8px 24px rgba(0,0,0,0.12);
-      --r:          14px;
+      --bg:       #f6f6fc;
+      --sur:      #ffffff;
+      --sur2:     #eeeef7;
+      --bdr:      #d8d8ea;
+      --acc:      #5548e8;
+      --acc-h:    #6659f2;
+      --acc-rgb:  85, 72, 232;
+      --text:     #18182a;
+      --muted:    #6868a0;
+      --danger:   #e02850;
+      --ok:       #12b076;
+      --ok-rgb:   18, 176, 118;
+      --shadow:   0 2px 8px rgba(0,0,0,0.07);
+      --shadow-h: 0 8px 24px rgba(0,0,0,0.12);
+      --r:        14px;
     }
     [data-theme="dark"] {
-      --bg:         #0e0e16;
-      --sur:        #171720;
-      --sur2:       #1f1f2e;
-      --bdr:        #2c2c40;
-      --acc:        #7c6bf0;
-      --acc-h:      #8f80f5;
-      --acc-rgb:    124, 107, 240;
-      --text:       #e4e4f0;
-      --muted:      #7a7aa8;
-      --danger:     #ff4466;
-      --ok:         #3ddba8;
-      --ok-rgb:     61, 219, 168;
-      --shadow:     none;
-      --shadow-h:   none;
+      --bg:       #0e0e16;
+      --sur:      #171720;
+      --sur2:     #1f1f2e;
+      --bdr:      #2c2c40;
+      --acc:      #7c6bf0;
+      --acc-h:    #8f80f5;
+      --acc-rgb:  124, 107, 240;
+      --text:     #e4e4f0;
+      --muted:    #7a7aa8;
+      --danger:   #ff4466;
+      --ok:       #3ddba8;
+      --ok-rgb:   61, 219, 168;
+      --shadow:   none;
+      --shadow-h: none;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -52,9 +51,8 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      /* Safe area for iOS notch/home indicator */
-      padding: 18px 18px calc(18px + env(safe-area-inset-bottom)) 18px;
-      padding-left: max(18px, env(safe-area-inset-left));
+      padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+      padding-left:  max(18px, env(safe-area-inset-left));
       padding-right: max(18px, env(safe-area-inset-right));
       transition: background .25s, color .25s;
       -webkit-tap-highlight-color: transparent;
@@ -68,7 +66,6 @@
       margin-bottom: 18px;
       flex-wrap: wrap;
     }
-
     #board-title {
       font-size: 1.55rem;
       font-weight: 800;
@@ -80,14 +77,13 @@
       cursor: text;
       min-width: 100px;
       max-width: 280px;
-      transition: border-color .2s;
       letter-spacing: -.02em;
+      transition: border-color .2s;
     }
     #board-title:focus { outline: none; border-bottom-color: var(--acc); }
-
     .spacer { flex: 1; min-width: 8px; }
 
-    /* ── Pill control group ── */
+    /* ── Pill ── */
     .pill {
       display: flex;
       align-items: center;
@@ -110,7 +106,7 @@
       background: var(--bdr);
       outline: none;
       cursor: pointer;
-      touch-action: none; /* prevent scroll on slider drag */
+      touch-action: none;
     }
     input[type=range]::-webkit-slider-thumb {
       -webkit-appearance: none;
@@ -136,8 +132,8 @@
       border-radius: 11px;
       background: var(--bdr);
       position: relative;
-      transition: background .2s;
       flex-shrink: 0;
+      transition: background .2s;
     }
     .tog-track::after {
       content: '';
@@ -146,8 +142,8 @@
       border-radius: 50%;
       background: #fff;
       top: 3px; left: 3px;
-      transition: transform .2s cubic-bezier(.34,1.56,.64,1);
       box-shadow: 0 1px 3px rgba(0,0,0,.2);
+      transition: transform .2s cubic-bezier(.34,1.56,.64,1);
     }
     .tog-track.on { background: var(--acc); }
     .tog-track.on::after { transform: translateX(18px); }
@@ -160,23 +156,14 @@
       font-size: .82rem;
       font-weight: 700;
       cursor: pointer;
-      transition: filter .15s, transform .1s, box-shadow .15s;
       white-space: nowrap;
       touch-action: manipulation;
+      transition: filter .15s, transform .1s, box-shadow .15s;
     }
     .btn:active { transform: scale(.94); }
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(224,40,80,.25);
-    }
+    .btn-danger { background: var(--danger); color: #fff; box-shadow: 0 2px 8px rgba(224,40,80,.25); }
     .btn-danger:hover { filter: brightness(1.1); box-shadow: 0 4px 14px rgba(224,40,80,.35); }
-    .btn-ghost {
-      background: var(--sur);
-      color: var(--text);
-      border: 1px solid var(--bdr);
-      box-shadow: var(--shadow);
-    }
+    .btn-ghost { background: var(--sur); color: var(--text); border: 1px solid var(--bdr); box-shadow: var(--shadow); }
     .btn-ghost:hover { background: var(--sur2); }
 
     /* ── Sound grid ── */
@@ -202,34 +189,24 @@
       min-height: 130px;
       cursor: pointer;
       user-select: none;
-      touch-action: manipulation;  /* removes 300ms tap delay on iOS/Android */
-      overflow: hidden;            /* keeps ripple inside rounded corners */
+      touch-action: manipulation;
+      overflow: hidden;
       box-shadow: var(--shadow);
-      /* GPU-composited layers for smooth animation */
       will-change: transform;
-      transition:
-        border-color .15s,
-        box-shadow .15s,
-        transform .1s cubic-bezier(.34,1.56,.64,1),
-        background .15s;
+      transition: border-color .15s, box-shadow .15s, transform .1s cubic-bezier(.34,1.56,.64,1), background .15s;
     }
-
-    /* Hover lift */
     .snd-btn:hover {
       border-color: var(--acc);
       transform: translateY(-3px);
       box-shadow: var(--shadow-h), 0 0 0 1px rgba(var(--acc-rgb),.15);
     }
-
-    /* Press scale — overrides hover lift */
     .snd-btn.pressing {
       transform: scale(.95) !important;
       box-shadow: var(--shadow) !important;
       background: var(--sur2);
       transition-duration: .08s;
     }
-
-    /* Click ripple via ::after */
+    /* Click ripple */
     .snd-btn::after {
       content: '';
       position: absolute;
@@ -241,35 +218,21 @@
       transition: transform .35s ease-out, opacity .35s ease-out;
       pointer-events: none;
     }
-    .snd-btn.pressing::after {
-      opacity: 1;
-      transform: scale(2.5);
-    }
+    .snd-btn.pressing::after { opacity: 1; transform: scale(2.5); }
 
-    /* Playing state — pulsing glow ring */
+    /* Playing — pulsing glow */
     @keyframes glow-pulse {
-      0%   { box-shadow: var(--shadow), 0 0 0 0 rgba(var(--ok-rgb), .5); }
-      60%  { box-shadow: var(--shadow), 0 0 0 7px rgba(var(--ok-rgb), 0); }
-      100% { box-shadow: var(--shadow), 0 0 0 0 rgba(var(--ok-rgb), 0); }
+      0%  { box-shadow: var(--shadow), 0 0 0 0   rgba(var(--ok-rgb),.5); }
+      60% { box-shadow: var(--shadow), 0 0 0 8px  rgba(var(--ok-rgb), 0); }
+      100%{ box-shadow: var(--shadow), 0 0 0 0   rgba(var(--ok-rgb), 0); }
     }
-    .snd-btn.playing {
-      border-color: var(--ok) !important;
-      animation: glow-pulse 1.4s ease-out infinite;
-    }
-    .snd-btn.playing:hover {
-      animation: glow-pulse 1.4s ease-out infinite;
-    }
+    .snd-btn.playing { border-color: var(--ok) !important; animation: glow-pulse 1.4s ease-out infinite; }
 
-    /* Empty/unassigned state */
-    .snd-btn.empty {
-      border-style: dashed;
-      box-shadow: none;
-      opacity: .55;
-      background: var(--sur2);
-    }
+    /* Empty state */
+    .snd-btn.empty { border-style: dashed; box-shadow: none; opacity: .55; background: var(--sur2); }
     .snd-btn.empty:hover { opacity: 1; transform: translateY(-2px); }
 
-    /* Hotkey badge — top right */
+    /* Hotkey badge */
     .hk-badge {
       position: absolute;
       top: 8px; right: 9px;
@@ -283,25 +246,42 @@
       border: 1px solid var(--bdr);
     }
 
-    /* Settings gear — top left, fades in on hover */
+    /* ── Gear button — larger, accessible ── */
     .gear-btn {
       position: absolute;
-      top: 6px; left: 8px;
-      background: none;
-      border: none;
+      top: 6px; left: 6px;
+      width: 30px; height: 30px;       /* large enough tap target */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--sur2);
+      border: 1px solid var(--bdr);
+      border-radius: 8px;
       color: var(--muted);
-      font-size: .82rem;
+      font-size: 1rem;
       cursor: pointer;
-      padding: 3px 5px;
-      border-radius: 6px;
-      line-height: 1;
-      opacity: 0;
-      transition: opacity .15s, background .15s, color .15s;
       touch-action: manipulation;
+      /* Always slightly visible so users know it's there */
+      opacity: 0.35;
+      transition: opacity .15s, background .15s, color .15s, border-color .15s, transform .2s;
     }
-    .snd-btn:hover .gear-btn,
-    .snd-btn.empty .gear-btn { opacity: 1; }
-    .gear-btn:hover { background: var(--sur2); color: var(--acc); }
+    /* Full opacity on card hover */
+    .snd-btn:hover .gear-btn { opacity: 1; }
+    /* Empty cards always show gear so new users can find it */
+    .snd-btn.empty .gear-btn { opacity: 0.75; }
+    /* Touch devices have no hover — show gear more prominently */
+    @media (hover: none) {
+      .gear-btn { opacity: 0.6; }
+      .snd-btn.empty .gear-btn { opacity: 0.9; }
+    }
+    /* Hover effect on the gear itself */
+    .gear-btn:hover {
+      background: var(--sur);
+      color: var(--acc);
+      border-color: var(--acc);
+      transform: rotate(35deg);
+      opacity: 1 !important;
+    }
 
     /* Label */
     .snd-label {
@@ -317,13 +297,9 @@
       padding: 2px 4px;
       line-height: 1.3;
     }
-    .snd-btn.empty .snd-label {
-      color: var(--muted);
-      font-size: 1.5rem;
-      font-weight: 300;
-    }
+    .snd-btn.empty .snd-label { color: var(--muted); font-size: 1.5rem; font-weight: 300; }
 
-    /* ── EQ bars (playing indicator) ── */
+    /* EQ bars */
     .eq-bars {
       display: flex;
       justify-content: center;
@@ -334,37 +310,12 @@
       transition: opacity .2s;
     }
     .snd-btn.playing .eq-bars { opacity: 1; }
-
-    .eq-bars span {
-      width: 3px;
-      background: var(--ok);
-      border-radius: 2px;
-      transform-origin: bottom;
-    }
-    /* Four bars with different heights and delays */
-    .eq-bars span:nth-child(1) {
-      height: 7px;
-      animation: eq-anim .6s ease-in-out infinite alternate;
-      animation-delay: 0s;
-    }
-    .eq-bars span:nth-child(2) {
-      height: 13px;
-      animation: eq-anim .6s ease-in-out infinite alternate;
-      animation-delay: .15s;
-    }
-    .eq-bars span:nth-child(3) {
-      height: 9px;
-      animation: eq-anim .6s ease-in-out infinite alternate;
-      animation-delay: .3s;
-    }
-    .eq-bars span:nth-child(4) {
-      height: 11px;
-      animation: eq-anim .6s ease-in-out infinite alternate;
-      animation-delay: .08s;
-    }
-    /* Pause animations when button is not playing */
+    .eq-bars span { width: 3px; background: var(--ok); border-radius: 2px; transform-origin: bottom; }
+    .eq-bars span:nth-child(1) { height: 7px;  animation: eq-anim .6s ease-in-out infinite alternate; animation-delay: 0s; }
+    .eq-bars span:nth-child(2) { height: 13px; animation: eq-anim .6s ease-in-out infinite alternate; animation-delay: .15s; }
+    .eq-bars span:nth-child(3) { height: 9px;  animation: eq-anim .6s ease-in-out infinite alternate; animation-delay: .3s; }
+    .eq-bars span:nth-child(4) { height: 11px; animation: eq-anim .6s ease-in-out infinite alternate; animation-delay: .08s; }
     .snd-btn:not(.playing) .eq-bars span { animation-play-state: paused; }
-
     @keyframes eq-anim {
       0%   { transform: scaleY(.2); opacity: .6; }
       100% { transform: scaleY(1);  opacity: 1; }
@@ -389,17 +340,19 @@
       padding: 16px;
     }
     .overlay.hidden { display: none; }
-
     .modal {
       background: var(--sur);
       border: 1px solid var(--bdr);
       border-radius: 20px;
       padding: 28px;
-      width: min(440px, 100%);
+      width: min(450px, 100%);
       display: flex;
       flex-direction: column;
       gap: 18px;
       box-shadow: 0 24px 60px rgba(0,0,0,.18);
+      /* Scrollable when modal is taller than viewport (e.g. trim section on small phones) */
+      max-height: 92vh;
+      overflow-y: auto;
       animation: modal-in .2s cubic-bezier(.34,1.3,.64,1);
     }
     @keyframes modal-in {
@@ -447,17 +400,14 @@
       font-weight: 600;
       cursor: pointer;
       color: var(--text);
-      transition: border-color .15s, box-shadow .15s;
-      touch-action: manipulation;
       align-self: flex-start;
+      touch-action: manipulation;
+      transition: border-color .15s, box-shadow .15s;
     }
-    .upload-lbl:hover {
-      border-color: var(--acc);
-      box-shadow: 0 0 0 3px rgba(var(--acc-rgb),.1);
-    }
+    .upload-lbl:hover { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(var(--acc-rgb),.1); }
     .file-hint { font-size: .74rem; color: var(--muted); }
 
-    /* Current sound chip */
+    /* Sound chip */
     .sound-chip {
       display: flex;
       align-items: center;
@@ -467,13 +417,7 @@
       padding: 9px 13px;
       font-size: .82rem;
     }
-    .sound-chip .dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--ok);
-      flex-shrink: 0;
-      box-shadow: 0 0 0 3px rgba(var(--ok-rgb),.2);
-    }
+    .sound-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex-shrink: 0; box-shadow: 0 0 0 3px rgba(var(--ok-rgb),.2); }
     .chip-name { flex: 1; color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .chip-remove {
       background: none;
@@ -484,11 +428,102 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 6px;
-      transition: background .15s;
-      touch-action: manipulation;
       flex-shrink: 0;
+      touch-action: manipulation;
+      transition: background .15s;
     }
     .chip-remove:hover { background: rgba(224,40,80,.12); }
+
+    /* ── Trim editor ── */
+    /* Wrapper holds the waveform canvas + handles in a relative container */
+    .trim-wrap {
+      position: relative;
+      width: 100%;
+      height: 58px;
+      border-radius: 10px;
+      overflow: hidden;           /* clips canvas and shades to rounded corners */
+      background: var(--sur2);
+      border: 1.5px solid var(--bdr);
+      cursor: col-resize;
+    }
+    #trim-canvas {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    /* Dark shading over the excluded (trimmed-off) portions */
+    .trim-shade {
+      position: absolute;
+      top: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      pointer-events: none;
+      z-index: 1;
+    }
+    #trim-shade-l { left: 0; width: 0; }
+    #trim-shade-r { right: 0; width: 0; }
+
+    /* Trim handle lines — centered on their left% via translateX */
+    .trim-line {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 3px;
+      background: #fff;
+      z-index: 3;
+      cursor: col-resize;
+      touch-action: none;
+      transform: translateX(-50%);
+      box-shadow: 0 0 6px rgba(0,0,0,.35);
+    }
+    /* Grab knob on each handle */
+    .trim-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px; height: 28px;
+      background: #fff;
+      border-radius: 7px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+
+    /* Time labels + preview row below the waveform */
+    .trim-times {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+    .trim-preview-btn {
+      background: var(--sur2);
+      border: 1.5px solid var(--bdr);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: .78rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      touch-action: manipulation;
+      transition: border-color .15s, color .15s, background .15s;
+    }
+    .trim-preview-btn:hover { border-color: var(--acc); color: var(--acc); }
+    .trim-preview-btn.previewing { border-color: var(--ok); color: var(--ok); background: rgba(var(--ok-rgb),.08); }
+    .trim-reset-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: .74rem;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      touch-action: manipulation;
+      transition: color .15s;
+    }
+    .trim-reset-btn:hover { color: var(--acc); }
 
     /* Hotkey capture */
     .hk-row { display: flex; gap: 8px; }
@@ -502,9 +537,9 @@
       cursor: pointer;
       font-size: .88rem;
       font-weight: 600;
-      transition: border-color .15s, box-shadow .15s, color .15s;
       outline: none;
       touch-action: manipulation;
+      transition: border-color .15s, box-shadow .15s, color .15s;
     }
     .hk-widget:focus, .hk-widget.listening {
       border-color: var(--acc);
@@ -520,9 +555,9 @@
       font-weight: 700;
       padding: 0 14px;
       cursor: pointer;
-      transition: border-color .15s, color .15s;
-      touch-action: manipulation;
       white-space: nowrap;
+      touch-action: manipulation;
+      transition: border-color .15s, color .15s;
     }
     .btn-clr-hk:hover { border-color: var(--danger); color: var(--danger); }
 
@@ -537,20 +572,21 @@
       font-size: .88rem;
       font-weight: 800;
       cursor: pointer;
-      transition: background .15s, transform .1s, box-shadow .15s;
-      box-shadow: 0 4px 14px rgba(var(--acc-rgb),.35);
       touch-action: manipulation;
+      box-shadow: 0 4px 14px rgba(var(--acc-rgb),.35);
+      transition: background .15s, transform .1s, box-shadow .15s;
     }
     .btn-primary:hover { background: var(--acc-h); box-shadow: 0 6px 20px rgba(var(--acc-rgb),.45); }
     .btn-primary:active { transform: scale(.95); }
 
-    /* ── Responsive tweaks ── */
+    /* ── Mobile ── */
     @media (max-width: 480px) {
       body { padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
       .header { gap: 8px; }
       #board-title { font-size: 1.25rem; }
       .pill { padding: 6px 11px; font-size: .76rem; }
       .snd-btn { min-height: 120px; }
+      .modal { padding: 20px; gap: 14px; }
     }
   </style>
 </head>
@@ -583,11 +619,13 @@
   <div class="modal">
     <div class="modal-title">Configure Button</div>
 
+    <!-- Label -->
     <div class="field">
       <label for="modal-label">Label</label>
       <input type="text" id="modal-label" placeholder="Sound name…" maxlength="28" />
     </div>
 
+    <!-- Sound file -->
     <div class="field">
       <label>Sound File</label>
       <div id="chip-wrap"></div>
@@ -596,6 +634,27 @@
       <span class="file-hint" id="modal-fname">mp3, wav, ogg, m4a — stored in your browser</span>
     </div>
 
+    <!-- Trim editor — only shown when a decoded buffer is available -->
+    <div class="field" id="trim-field" hidden>
+      <label>Trim Audio</label>
+      <!-- Waveform + shade overlays + drag handles -->
+      <div class="trim-wrap" id="trim-wrap">
+        <canvas id="trim-canvas"></canvas>
+        <div class="trim-shade" id="trim-shade-l"></div>
+        <div class="trim-shade" id="trim-shade-r"></div>
+        <div class="trim-line"  id="trim-hs"><div class="trim-knob"></div></div>
+        <div class="trim-line"  id="trim-he"><div class="trim-knob"></div></div>
+      </div>
+      <!-- Time labels + preview button -->
+      <div class="trim-times">
+        <span id="trim-t-s">0.00s</span>
+        <button class="trim-preview-btn" id="trim-preview">▶ Preview</button>
+        <span id="trim-t-e">0.00s</span>
+      </div>
+      <button class="trim-reset-btn" id="trim-reset">↺ Reset trim</button>
+    </div>
+
+    <!-- Hotkey -->
     <div class="field">
       <label>Hotkey</label>
       <div class="hk-row">
@@ -619,8 +678,7 @@ const NUM_BTNS = 16;
 const DB_NAME  = 'soundboard-v1';
 
 // ── IndexedDB ──────────────────────────────────────────────────────────────────
-// Audio files exceed localStorage's ~5 MB limit, so blobs live in IndexedDB.
-// Settings/metadata (labels, hotkeys, volumes) stay in the much smaller localStorage.
+// Audio blobs live in IndexedDB (no 5 MB cap). Metadata stays in localStorage.
 
 let db;
 
@@ -645,9 +703,8 @@ const idbPut = r  => idbOp('readwrite', (s, ok) => { s.put(r).onsuccess = ok; })
 const idbGet = id => idbOp('readonly',  (s, ok) => { const r = s.get(id); r.onsuccess = () => ok(r.result); });
 const idbDel = id => idbOp('readwrite', (s, ok) => { s.delete(id).onsuccess = ok; });
 
-// ── Web Audio API ──────────────────────────────────────────────────────────────
-// One persistent AudioContext + master GainNode so master volume updates
-// apply to in-flight sounds instantly, with no graph rebuild per press.
+// ── Web Audio ─────────────────────────────────────────────────────────────────
+// Single AudioContext + master GainNode — no graph rebuild per press.
 
 let actx       = null;
 let masterGain = null;
@@ -659,26 +716,27 @@ function getCtx() {
     masterGain.gain.value = state.masterVol / 100;
     masterGain.connect(actx.destination);
   }
-  // iOS Safari suspends the context between interactions — always resume.
+  // iOS Safari suspends context between interactions — resume every time.
   if (actx.state === 'suspended') actx.resume();
   return actx;
 }
 
-// Pre-decoded AudioBuffers: decode once, reuse forever (key = button index)
+// Decoded AudioBuffer cache (key = button index). Decode once, play forever.
 const bufCache  = {};
-// Live source nodes for stop-all and playing state tracking
+// Live AudioBufferSourceNode per slot — used by stopAll and playing indicator.
 const activeSrc = {};
 
-// ── State ──────────────────────────────────────────────────────────────────────
+// ── State ─────────────────────────────────────────────────────────────────────
 
-const mkBtn = () => ({ label: '', hotkey: '', volume: 80, hasSound: false, fileName: '' });
+// trimEnd: -1 means "play to end of buffer" (no trim applied).
+const mkBtn = () => ({ label: '', hotkey: '', volume: 80, hasSound: false, fileName: '', trimStart: 0, trimEnd: -1 });
 
 function defaultState() {
   return {
     title:     'My Soundboard',
     masterVol: 80,
     overlap:   true,
-    theme:     'light',   // light by default
+    theme:     'light',
     buttons:   Array.from({ length: NUM_BTNS }, mkBtn),
   };
 }
@@ -687,7 +745,12 @@ function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem('sb-state') || 'null');
     if (!s) return defaultState();
+    // Back-fill missing fields when loading older saves
     while (s.buttons.length < NUM_BTNS) s.buttons.push(mkBtn());
+    s.buttons.forEach(b => {
+      if (b.trimStart === undefined) b.trimStart = 0;
+      if (b.trimEnd   === undefined) b.trimEnd   = -1;
+    });
     return s;
   } catch { return defaultState(); }
 }
@@ -696,7 +759,7 @@ const saveState = () => localStorage.setItem('sb-state', JSON.stringify(state));
 
 let state = loadState();
 
-// ── Grid ───────────────────────────────────────────────────────────────────────
+// ── Grid ──────────────────────────────────────────────────────────────────────
 
 const grid = document.getElementById('grid');
 
@@ -712,7 +775,7 @@ function makeCard(i) {
   el.dataset.i = i;
 
   el.innerHTML = `
-    <button class="gear-btn" data-i="${i}" aria-label="Configure">⚙</button>
+    <button class="gear-btn" data-i="${i}" aria-label="Configure button ${i + 1}" title="Configure">⚙</button>
     ${b.hotkey ? `<span class="hk-badge">${b.hotkey}</span>` : ''}
     <div class="snd-label">${b.label || '+'}</div>
     <div class="eq-bars"><span></span><span></span><span></span><span></span></div>
@@ -750,26 +813,26 @@ function makeCard(i) {
   return el;
 }
 
+// Replace a single card without rebuilding the whole grid
 function refreshCard(i) {
   const old = grid.children[i];
   if (old) grid.replaceChild(makeCard(i), old);
 }
 
-// ── Playback ───────────────────────────────────────────────────────────────────
+// ── Playback ──────────────────────────────────────────────────────────────────
 
 async function triggerPlay(i) {
   const b = state.buttons[i];
   if (!b.hasSound) { openModal(i); return; }
 
-  // Call getCtx() synchronously within the user-gesture handler —
-  // iOS Safari requires AudioContext.resume() before any await.
+  // Resume AudioContext synchronously before any await — required by iOS Safari.
   const ctx = getCtx();
 
   if (!bufCache[i]) {
     const rec = await idbGet(i);
     if (!rec) return;
     try {
-      // slice(0) copies the ArrayBuffer — decodeAudioData detaches the original
+      // slice(0) copies the ArrayBuffer because decodeAudioData detaches it.
       bufCache[i] = await ctx.decodeAudioData(rec.data.slice(0));
     } catch (err) {
       console.error('Decode error (slot ' + i + '):', err);
@@ -783,13 +846,16 @@ async function triggerPlay(i) {
   src.buffer    = bufCache[i];
   const btnGain = ctx.createGain();
   btnGain.gain.value = b.volume / 100;
-
-  // Source → per-button gain → master gain → speakers
   src.connect(btnGain);
   btnGain.connect(masterGain);
-  src.start();
-  activeSrc[i] = src;
 
+  // Apply trim. trimEnd = -1 means play to the end of the buffer.
+  const tStart = Math.max(0, b.trimStart || 0);
+  const bufDur = bufCache[i].duration;
+  const tEnd   = (b.trimEnd > 0 && b.trimEnd <= bufDur) ? b.trimEnd : bufDur;
+  src.start(0, tStart, Math.max(0.01, tEnd - tStart));
+
+  activeSrc[i] = src;
   const el = grid.children[i];
   if (el) {
     el.classList.add('playing');
@@ -809,8 +875,8 @@ function stopAll() {
   for (const k in activeSrc) delete activeSrc[k];
 }
 
-// Decode all assigned sounds into cache after first user gesture.
-// Ensures zero-delay playback from the second press onwards.
+// Pre-decode all stored sounds after the first user gesture so every
+// subsequent button press plays instantly with zero decode delay.
 async function preloadAll() {
   const ctx = getCtx();
   for (let i = 0; i < NUM_BTNS; i++) {
@@ -823,13 +889,13 @@ async function preloadAll() {
   }
 }
 
-// ── Header controls ────────────────────────────────────────────────────────────
+// ── Header controls ───────────────────────────────────────────────────────────
 
 const titleEl = document.getElementById('board-title');
-titleEl.value = state.title;
+titleEl.value  = state.title;
 document.title = state.title;
 titleEl.addEventListener('input', () => {
-  state.title = titleEl.value;
+  state.title    = titleEl.value;
   document.title = titleEl.value || 'Soundboard';
   saveState();
 });
@@ -852,15 +918,14 @@ document.getElementById('overlap-wrap').addEventListener('click', () => {
   saveState();
 });
 
-// Theme: update CSS data-theme AND the browser toolbar colour (theme-color meta)
 const themeBtn  = document.getElementById('theme-btn');
 const metaTheme = document.getElementById('meta-theme');
-const THEME_COLORS = { light: '#f6f6fc', dark: '#0e0e16' };
+const THEME_BG  = { light: '#f6f6fc', dark: '#0e0e16' };
 
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  themeBtn.textContent  = t === 'light' ? '🌙' : '☀️';
-  metaTheme.content     = THEME_COLORS[t];
+  themeBtn.textContent = t === 'light' ? '🌙' : '☀️';
+  metaTheme.content    = THEME_BG[t];
 }
 applyTheme(state.theme);
 themeBtn.addEventListener('click', () => {
@@ -869,12 +934,10 @@ themeBtn.addEventListener('click', () => {
   saveState();
 });
 
-// ── Keyboard hotkeys ───────────────────────────────────────────────────────────
+// ── Keyboard hotkeys ──────────────────────────────────────────────────────────
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !overlay.classList.contains('hidden')) {
-    closeModal(); return;
-  }
+  if (e.key === 'Escape' && !overlay.classList.contains('hidden')) { closeModal(); return; }
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   if (!overlay.classList.contains('hidden')) return;
 
@@ -889,11 +952,191 @@ document.addEventListener('keydown', e => {
   if (el) { el.classList.add('pressing'); setTimeout(() => el.classList.remove('pressing'), 130); }
 });
 
-// ── Modal ──────────────────────────────────────────────────────────────────────
+// ── Trim editor ───────────────────────────────────────────────────────────────
+
+let modalTrimStart = 0;
+let modalTrimEnd   = -1;
+let modalTrimDur   = 0;    // full duration of the loaded buffer
+let trimPreviewSrc = null;
+
+const trimField  = document.getElementById('trim-field');
+const trimWrap   = document.getElementById('trim-wrap');
+const trimCanvas = document.getElementById('trim-canvas');
+const trimShadeL = document.getElementById('trim-shade-l');
+const trimShadeR = document.getElementById('trim-shade-r');
+const trimHs     = document.getElementById('trim-hs');
+const trimHe     = document.getElementById('trim-he');
+const trimTs     = document.getElementById('trim-t-s');
+const trimTe     = document.getElementById('trim-t-e');
+
+// Draw a min-max waveform envelope for the audio buffer
+function drawWaveform(buf) {
+  const W   = trimWrap.offsetWidth  || 380;
+  const H   = trimWrap.offsetHeight || 58;
+  const dpr = window.devicePixelRatio || 1;
+
+  trimCanvas.width  = W * dpr;
+  trimCanvas.height = H * dpr;
+  trimCanvas.style.width  = W + 'px';
+  trimCanvas.style.height = H + 'px';
+
+  const ctx  = trimCanvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const data = buf.getChannelData(0);
+  const step = Math.max(1, Math.floor(data.length / W));
+  const isDark = document.documentElement.dataset.theme === 'dark';
+
+  // Background
+  ctx.fillStyle = isDark ? '#1f1f2e' : '#eeeef7';
+  ctx.fillRect(0, 0, W, H);
+
+  // Waveform bars
+  ctx.fillStyle = isDark ? '#3ddba8' : '#12b076';
+  for (let x = 0; x < W; x++) {
+    let min = 1, max = -1;
+    for (let j = 0; j < step; j++) {
+      const v = data[Math.min(x * step + j, data.length - 1)] || 0;
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+    const yTop = Math.round(((1 - max) / 2) * H);
+    const yBot = Math.round(((1 - min) / 2) * H);
+    ctx.fillRect(x, yTop, 1, Math.max(1, yBot - yTop));
+  }
+}
+
+// Sync shade and handle positions to current trim values
+function updateTrimUI() {
+  if (!modalTrimDur) return;
+  const sPct = modalTrimStart / modalTrimDur;
+  const ePct = modalTrimEnd   / modalTrimDur;
+
+  trimShadeL.style.width = (sPct * 100).toFixed(2) + '%';
+  trimShadeR.style.width = ((1 - ePct) * 100).toFixed(2) + '%';
+  trimHs.style.left      = (sPct * 100).toFixed(2) + '%';
+  trimHe.style.left      = (ePct * 100).toFixed(2) + '%';
+
+  trimTs.textContent = modalTrimStart.toFixed(2) + 's';
+  trimTe.textContent = modalTrimEnd.toFixed(2)   + 's';
+}
+
+// Use Pointer Capture so drags stay tracked regardless of where the pointer moves.
+// This is the most reliable cross-device approach (mouse, touch, stylus).
+function setupTrimHandle(el, isStart) {
+  el.addEventListener('pointerdown', e => {
+    el.setPointerCapture(e.pointerId);
+    e.preventDefault(); // prevent text selection during drag
+  });
+
+  el.addEventListener('pointermove', e => {
+    // On mouse, only move when button is held (e.buttons > 0)
+    if (e.pointerType === 'mouse' && e.buttons === 0) return;
+    if (!el.hasPointerCapture(e.pointerId)) return;
+
+    const rect = trimWrap.getBoundingClientRect();
+    const pct  = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const t    = pct * modalTrimDur;
+
+    if (isStart) {
+      modalTrimStart = Math.max(0,            Math.min(t, modalTrimEnd - 0.05));
+    } else {
+      modalTrimEnd   = Math.min(modalTrimDur, Math.max(t, modalTrimStart + 0.05));
+    }
+    updateTrimUI();
+  });
+}
+
+setupTrimHandle(trimHs, true);
+setupTrimHandle(trimHe, false);
+
+// Preview button: play the trimmed clip
+const trimPreviewBtn = document.getElementById('trim-preview');
+trimPreviewBtn.addEventListener('click', () => {
+  // Stop any existing preview first
+  if (trimPreviewSrc) {
+    try { trimPreviewSrc.stop(); } catch {}
+    trimPreviewSrc = null;
+    trimPreviewBtn.textContent = '▶ Preview';
+    trimPreviewBtn.classList.remove('previewing');
+    return; // toggle off on second click
+  }
+
+  const buf = modalIdx !== -1 ? bufCache[modalIdx] : null;
+  if (!buf) return;
+
+  const ctx = getCtx();
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+
+  const g = ctx.createGain();
+  g.gain.value = state.masterVol / 100;
+  src.connect(g);
+  g.connect(ctx.destination);
+
+  const dur = Math.max(0.01, modalTrimEnd - modalTrimStart);
+  src.start(0, modalTrimStart, dur);
+  trimPreviewSrc = src;
+  trimPreviewBtn.textContent = '⏹ Stop';
+  trimPreviewBtn.classList.add('previewing');
+
+  src.onended = () => {
+    trimPreviewSrc = null;
+    trimPreviewBtn.textContent = '▶ Preview';
+    trimPreviewBtn.classList.remove('previewing');
+  };
+});
+
+// Reset trim to full length
+document.getElementById('trim-reset').addEventListener('click', () => {
+  modalTrimStart = 0;
+  modalTrimEnd   = modalTrimDur;
+  updateTrimUI();
+});
+
+// Initialise the trim section for button i.
+// Shows the waveform if the buffer is already cached; hides the section otherwise.
+async function initTrimSection(i) {
+  if (!state.buttons[i].hasSound) { trimField.hidden = true; return; }
+
+  // Load buffer if not yet cached (e.g. first open after page reload)
+  if (!bufCache[i]) {
+    try {
+      const ctx = getCtx();
+      const rec = await idbGet(i);
+      if (!rec) { trimField.hidden = true; return; }
+      bufCache[i] = await ctx.decodeAudioData(rec.data.slice(0));
+    } catch { trimField.hidden = true; return; }
+  }
+
+  const b = state.buttons[i];
+  modalTrimDur   = bufCache[i].duration;
+  modalTrimStart = Math.max(0, b.trimStart || 0);
+  modalTrimEnd   = (b.trimEnd > 0 && b.trimEnd <= modalTrimDur) ? b.trimEnd : modalTrimDur;
+
+  trimField.hidden = false;
+
+  // Draw after the modal has painted so offsetWidth is correct
+  requestAnimationFrame(() => {
+    drawWaveform(bufCache[i]);
+    updateTrimUI();
+  });
+}
+
+function stopTrimPreview() {
+  if (trimPreviewSrc) {
+    try { trimPreviewSrc.stop(); } catch {}
+    trimPreviewSrc = null;
+  }
+  trimPreviewBtn.textContent = '▶ Preview';
+  trimPreviewBtn.classList.remove('previewing');
+}
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
 
 let modalIdx    = -1;
 let pendingFile = null;
-let pendingHK   = null;
+let pendingHK   = null;   // null = no change, '' = cleared, string = new key
 let listeningHK = false;
 
 const overlay    = document.getElementById('overlay');
@@ -914,30 +1157,42 @@ function openModal(i) {
   modalFile.value        = '';
   modalFname.textContent = 'mp3, wav, ogg, m4a — stored in your browser';
 
+  // Sound chip
   chipWrap.innerHTML = '';
   if (b.hasSound) {
     const chip = document.createElement('div');
     chip.className = 'sound-chip';
     chip.innerHTML = `<div class="dot"></div><span class="chip-name">${b.fileName || 'Sound loaded'}</span><button class="chip-remove">✕ Remove</button>`;
     chip.querySelector('.chip-remove').addEventListener('click', async () => {
-      state.buttons[i].hasSound = false;
-      state.buttons[i].fileName = '';
+      const btn = state.buttons[i];
+      btn.hasSound  = false;
+      btn.fileName  = '';
+      btn.trimStart = 0;
+      btn.trimEnd   = -1;
       delete bufCache[i];
       await idbDel(i);
       saveState();
       chip.remove();
+      trimField.hidden = true; // hide trim section when sound is removed
     });
     chipWrap.appendChild(chip);
   }
 
   hkWidget.textContent = b.hotkey ? `Key: ${b.hotkey}` : 'Click to set hotkey…';
   hkWidget.classList.remove('listening');
+  trimField.hidden = true; // reset — initTrimSection will show it if ready
+
   overlay.classList.remove('hidden');
   modalLabel.focus();
+
+  // Async: load buffer and draw waveform (may be instant if cached)
+  initTrimSection(i);
 }
 
 function closeModal() {
+  stopTrimPreview();
   overlay.classList.add('hidden');
+  trimField.hidden = true;
   listeningHK = false;
   modalIdx    = -1;
   pendingFile = null;
@@ -948,6 +1203,7 @@ function closeModal() {
 document.getElementById('modal-cancel').addEventListener('click', closeModal);
 overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
 
+// Hotkey capture
 hkWidget.addEventListener('click', () => {
   listeningHK = true;
   hkWidget.textContent = 'Press a key…';
@@ -958,7 +1214,7 @@ hkWidget.addEventListener('click', () => {
 hkWidget.addEventListener('keydown', e => {
   if (!listeningHK) return;
   e.preventDefault();
-  e.stopPropagation();
+  e.stopPropagation(); // prevent global hotkey handler from firing
 
   if (e.key === 'Escape') {
     listeningHK = false;
@@ -974,7 +1230,6 @@ hkWidget.addEventListener('keydown', e => {
     listeningHK = false;
     return;
   }
-
   const isFKey = /^F([1-9]|1[0-2])$/.test(e.key);
   if (e.key.length === 1 || isFKey) {
     const key = e.key.length === 1 ? e.key.toUpperCase() : e.key;
@@ -997,6 +1252,7 @@ modalFile.addEventListener('change', e => {
   if (pendingFile) modalFname.textContent = pendingFile.name;
 });
 
+// Enter in label field triggers save
 modalLabel.addEventListener('keydown', e => {
   if (e.key === 'Enter') document.getElementById('modal-save').click();
 });
@@ -1011,34 +1267,40 @@ document.getElementById('modal-save').addEventListener('click', async () => {
   if (pendingFile) {
     const buf = await pendingFile.arrayBuffer();
     await idbPut({ id: modalIdx, data: buf, name: pendingFile.name });
-    delete bufCache[modalIdx];
-    b.hasSound = true;
-    b.fileName = pendingFile.name;
+    delete bufCache[modalIdx]; // force re-decode on next play
+    b.hasSound  = true;
+    b.fileName  = pendingFile.name;
+    // Reset trim for the new file — old trim points are meaningless
+    b.trimStart = 0;
+    b.trimEnd   = -1;
+  } else if (!trimField.hidden) {
+    // Save the current trim positions
+    b.trimStart = modalTrimStart;
+    b.trimEnd   = modalTrimEnd;
   }
 
   saveState();
   refreshCard(modalIdx);
   closeModal();
 
-  // Background preload so the first press of the new sound is instant
+  // Background preload so the first press of the newly saved sound is instant
   if (b.hasSound && !bufCache[modalIdx]) {
     const ctx = getCtx();
     idbGet(modalIdx).then(rec => {
       if (rec) ctx.decodeAudioData(rec.data.slice(0))
-                   .then(buf => { bufCache[modalIdx] = buf; })
+                   .then(decoded => { bufCache[modalIdx] = decoded; })
                    .catch(() => {});
     });
   }
 });
 
-// ── Boot ───────────────────────────────────────────────────────────────────────
+// ── Boot ──────────────────────────────────────────────────────────────────────
 
 (async () => {
   db = await openDB();
   buildGrid();
 
-  // Browsers block AudioContext until a user gesture. Trigger preload on first
-  // interaction so every subsequent button press plays without any decode delay.
+  // Trigger preload on first user gesture — browsers block AudioContext before then.
   const onFirst = () => {
     document.removeEventListener('click',   onFirst);
     document.removeEventListener('keydown', onFirst);
